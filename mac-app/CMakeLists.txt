@@ -10,7 +10,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(rexglue 0.13.1 REQUIRED CONFIG)
 rexglue_project(codaw OUTPUT_DIR generated/default)
 
-add_executable(codaw src/main.cpp src/input_script.cpp src/test_commands.cpp src/game_fixes.cpp)
+add_executable(codaw src/main.cpp src/input_script.cpp src/game_fixes.cpp)
 rexglue_setup_target(codaw)
 # input_script.cpp drives a virtual SDL gamepad; SDL3 comes with the SDK.
 target_link_libraries(codaw PRIVATE "${rexglue_DIR}/../../libSDL3.dylib" objc "-framework Foundation")

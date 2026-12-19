@@ -15,7 +15,7 @@
 //   counter <seconds>       hold lb (dodge) and keep tapping x (counter)
 //   pause <seconds>         stop the renderer, as the iOS app does in the background
 //   shot <file>             write the game's current picture as a PNG
-//   cmd <text>              run one of the engine's console commands (test_commands.cpp)
+//   cmd <text>              run one of the engine's console commands (game_fixes.cpp)
 //
 // Controls: a b x y lb rb lt rt back start up down left right (D-pad), l3 r3,
 // stick-up stick-down stick-left stick-right (left stick), look-up look-down look-left look-right
@@ -38,7 +38,7 @@
 #include <vector>
 
 
-void RunConsoleCommand(const std::string& text);  // test_commands.cpp
+void RunConsoleCommand(const std::string& text);  // game_fixes.cpp
 
 namespace {
 

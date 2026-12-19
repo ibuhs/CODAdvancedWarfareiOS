@@ -68,7 +68,6 @@ def main() -> int:
         write_if_changed(work_dir / "CMakeLists.txt", (PROJECT / "mac-app/CMakeLists.txt").read_bytes())
         write_if_changed(work_dir / "src/main.cpp", (PROJECT / "mac-app/main.cpp").read_bytes())
         write_if_changed(work_dir / "src/input_script.cpp", (PROJECT / "mac-app/input_script.cpp").read_bytes())
-        write_if_changed(work_dir / "src/test_commands.cpp", (PROJECT / "mac-app/test_commands.cpp").read_bytes())
         write_if_changed(work_dir / "src/game_fixes.cpp", (PROJECT / "game_fixes.cpp").read_bytes())
         write_if_changed(work_dir / "src/install_content.h", (PROJECT / "install_content.h").read_bytes())
         write_if_changed(work_dir / "src/renderer_options.h", (PROJECT / "renderer_options.h").read_bytes())

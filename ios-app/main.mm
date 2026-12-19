@@ -34,6 +34,7 @@ class CodawApp final : public rex::app::TitleApp {
  public:
   CodawApp() : TitleApp("codaw", kPPCImageConfig) {
     codaw::ConfigureShaders(background_shaders::Enabled(codaw::kBackgroundByDefault));
+    ApplySavedFrameRate();
   }
 
  protected:

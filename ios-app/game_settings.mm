@@ -27,7 +27,6 @@ struct GraphicsOption {
 
 constexpr Choice kResolution[] = {{"1×", "1"}, {"2×", "2"}};
 constexpr Choice kAntialiasing[] = {{"Off", "none"}, {"FXAA", "fxaa"}};
-constexpr Choice kFrameRate[] = {{"Unlimited", "0"}, {"30 FPS", "30"}, {"60 FPS", "60"}};
 constexpr Choice kReadback[] = {{"Off", "none"}, {"Fast", "fast"}, {"Full", "full"}};
 constexpr Choice kTextureCompatibility[] = {{"Off", "false"}, {"On", "true"}};
 constexpr Choice kTextureFiltering[] = {{"Game", "-1"}, {"Off", "0"}, {"2×", "2"}, {"4×", "3"}};
@@ -35,7 +34,6 @@ constexpr Choice kCommandBatching[] = {{"Off", "true"}, {"On", "false"}};
 constexpr Choice kDisplayDensity[] = {{"Reduced", "false"}, {"Native", "true"}};
 constexpr Choice kGammaTarget[] = {{"sRGB", "false"}, {"16-bit", "true"}};
 constexpr GraphicsOption kGraphicsOptions[] = {
-    {"Frame Rate Limit", "gpu.frame_limit", nullptr, kFrameRate, false},
     {"GPU Readback", "gpu.xenos.readback_resolve", nullptr, kReadback, false},
     {"Texture Fetch Compatibility", "gpu.xenos.allow_invalid_fetch_constants", nullptr,
      kTextureCompatibility, false},
@@ -146,6 +144,41 @@ restart_notice::Settings RestartSettings() {
 }
 }  // namespace
 
+namespace codaw {
+void SetFrameRate(int fps);  // game_fixes.cpp
+}
+
+namespace {
+// The game's own frame cap (com_maxfps, see game_fixes.cpp), applied at once. At 30 FPS the game does
+// half the work each second, so a hot phone keeps its speed; 60 is the game's own setting.
+NSString* const kFrameRateKey = @"CODAW.frameRate";
+
+UISegmentedControl* FrameRateControl() {
+  UISegmentedControl* segments = [[UISegmentedControl alloc] initWithItems:@[@"60 FPS", @"30 FPS"]];
+  segments.selectedSegmentIndex = [NSUserDefaults.standardUserDefaults integerForKey:kFrameRateKey] == 30;
+  [segments addAction:[UIAction actionWithHandler:^(UIAction* action) {
+    const int fps = ((UISegmentedControl*)action.sender).selectedSegmentIndex == 1 ? 30 : 60;
+    [NSUserDefaults.standardUserDefaults setInteger:fps forKey:kFrameRateKey];
+    codaw::SetFrameRate(fps);
+  }] forControlEvents:UIControlEventValueChanged];
+  return segments;
+}
+
+UILabel* FrameRateHelp() {
+  UILabel* help = [UILabel new];
+  help.text = @"30 FPS halves the game's work each second, so a hot phone keeps a steady frame rate "
+              @"and stays cooler. Takes effect at once.";
+  help.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
+  help.textColor = UIColor.secondaryLabelColor;
+  help.numberOfLines = 0;
+  return help;
+}
+}  // namespace
+
+void ApplySavedFrameRate() {
+  codaw::SetFrameRate([NSUserDefaults.standardUserDefaults integerForKey:kFrameRateKey] == 30 ? 30 : 60);
+}
+
 UIView* CreateGameSettingsPanel(BOOL showHUD, void (^setHUDVisible)(BOOL), void (^close)(void)) {
   restart_notice::Opened(RestartSettings());
   UIView* backdrop = [UIView new];
@@ -225,6 +258,9 @@ UIView* CreateGameSettingsPanel(BOOL showHUD, void (^setHUDVisible)(BOOL), void 
     const std::string selected = saved ? saved->value : (*setting)->GetText();
     AddSettingRow(rows, [NSString stringWithUTF8String:option.title], GraphicsControl(option, selected));
   }
+
+  AddSettingRow(rows, @"Frame Rate", FrameRateControl());
+  [rows addArrangedSubview:FrameRateHelp()];
 
   AddSettingRow(rows, @"Background shader compilation",
                 background_shaders::Control(codaw::kBackgroundByDefault));
