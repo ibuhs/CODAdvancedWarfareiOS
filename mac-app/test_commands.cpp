@@ -3,16 +3,20 @@
 // The retail executable still has the engine's command system (map, ...), though it has no console
 // to type into. "cmd <text>" in the input script (input_script.cpp) queues a line here, so every
 // campaign map can be loaded, checked and have its shaders recorded without playing the story to its
-// end.
+// end. "cmd stall <seconds>" is not passed to the game: it holds the main loop on this thread for that
+// long, as the iPhone's first-launch shader build does, to test the hang watchdog (game_fixes.cpp).
 //
 // Addresses belong to default.xex 0.0.0.10 (title 41560914, media 4FA17C64).
 
 #include "codaw_pch.h"
 
+#include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace {
@@ -38,6 +42,13 @@ REX_HOOK_RAW(sub_8240A1F8) {
       commands.swap(g_commands);
     }
     for (const std::string& command : commands) {
+      if (command.rfind("stall ", 0) == 0) {
+        const int seconds = std::atoi(command.c_str() + 6);
+        std::fprintf(stderr, "test command: holding the main loop for %d s\n", seconds);
+        std::this_thread::sleep_for(std::chrono::seconds(seconds));
+        std::fprintf(stderr, "test command: main loop released\n");
+        continue;
+      }
       const std::string line = command.substr(0, 900);
       const PPCContext saved = ctx;
       ctx.r1.u64 -= 1280;

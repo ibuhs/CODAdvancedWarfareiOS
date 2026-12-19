@@ -178,7 +178,7 @@ A 65-minute session opened the 15 other campaign maps one after another and play
 
 ## Technical notes
 
-The [manifest](codaw_manifest.toml) maps the C runtime's register save and restore (`setjmp` at `0x826D7240`, `longjmp` at `0x826D6ED0`, found by their `r13` store and load, as in Call of Duty: Ghosts) and translates `vexptefp` exactly. The game needs no hooks into its code: [game_fixes.cpp](game_fixes.cpp) is empty. The hosts start it with `--runtime.title_memory_mb=0`, as Ghosts needed, and with `--kernel.headless=true`.
+The [manifest](codaw_manifest.toml) maps the C runtime's register save and restore (`setjmp` at `0x826D7240`, `longjmp` at `0x826D6ED0`, found by their `r13` store and load, as in Call of Duty: Ghosts) and translates `vexptefp` exactly. [game_fixes.cpp](game_fixes.cpp) holds one hook, for the hang watchdog below. The hosts start it with `--runtime.title_memory_mb=0`, as Ghosts needed, and with `--kernel.headless=true`.
 
 ### The install disc
 
@@ -191,6 +191,10 @@ The main menu offers Campaign, Multiplayer and Exo Survival. The last two live i
 ### Opening any map on the Mac
 
 The retail executable keeps the engine's command system: `Cbuf_Execute` (`sub_8240A1F8`), which the main loop calls every frame, splits the command buffer into lines and hands each to `Cmd_ExecuteSingleCommand` (`sub_82409FD8`). The macOS build hooks the first and runs queued lines through the second on the game's main thread. The campaign maps are `seoul`, `recovery`, `lagos`, `fusion`, `detroit`, `greece`, `betrayal`, `irons_estate`, `crash`, `lab`, `sanfran`, `sanfran_b`, `df_fly`, `captured`, `finale` and `df_baghdad`.
+
+### The hang watchdog
+
+The engine runs a watchdog thread (`sub_8241F040`). Every 40 seconds it checks a word that the main loop sets on each pass (`sub_8241F0E8`). If the word was not set, the watchdog suspends the game's threads and writes to address 0 on purpose, to end a hung console game with a crash report. On the iPhone the first launch builds every recorded shader before the first draw. On the Duo that held the main loop for more than 40 seconds, and the game ended near the end of the **Preparing shaders** screen. The Mac builds the same store in seconds, so it never tripped there. [game_fixes.cpp](game_fixes.cpp) replaces the thread with a copy that makes the same checks and only logs a `Watchdog:` line. On the Mac, holding the main loop for 100 seconds at the title ended the game with its own watchdog. With the copy, the same test logged the stall and the game went on at 60 FPS.
 
 ### Shader compilation
 
