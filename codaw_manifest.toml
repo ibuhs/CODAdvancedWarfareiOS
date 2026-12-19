@@ -1,0 +1,17 @@
+template_dir = "templates"
+
+[project]
+name = "codaw"
+sdk_version = "0.13.1"
+game_root = "input"
+
+[entrypoint]
+file_path = "input/default.xex"
+out_directory_path = "generated/default"
+# C runtime setjmp/longjmp, found by grepping the first codegen for the r13 store and restore
+# (std r13,152(r3) / ld r13,152(r7)), as in Call of Duty: Ghosts.
+setjmp_address = 0x826D7240
+longjmp_address = 0x826D6ED0
+
+[vector_math]
+vexptefp = "exact"

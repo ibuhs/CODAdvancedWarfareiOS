@@ -1,0 +1,14 @@
+{
+  "title": "Call of Duty: Advanced Warfare",
+  "title_id": "41560914",
+  "version": "0.0.0.10",
+  "discs": {
+    "1": {
+      "media_id": "4FA17C64",
+      "executables": {
+        "default.xex": "a8b1e99c27d6d03a0b0700e6eada1e7d24ee4b194e3c9fa844f16c25f8376a73",
+        "default_mp.xex": "3ef96359f96ee7994e43de70f56a9c2a019d5b841f11318ca2dffdb717b265f8"
+      }
+    }
+  }
+}
